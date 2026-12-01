@@ -1,0 +1,89 @@
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop2.7.4-java8
+    volumes:
+      - namenode:/hadoop/dfs/name
+      - ./data:/data
+    environment:
+      - CLUSTER_NAME=bigdata
+    env_file: ./hadoop-hive.env
+    ports:
+      - "50070:50070"
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop2.7.4-java8
+    volumes:
+      - datanode:/hadoop/dfs/data
+    env_file: ./hadoop-hive.env
+    environment:
+      SERVICE_PRECONDITION: "namenode:50070"
+    ports:
+      - "50075:50075"
+
+  hive-metastore-postgresql:
+    image: bde2020/hive-metastore-postgresql:2.3.0
+    volumes:
+      - metastore-db:/var/lib/postgresql/data
+
+  hive-metastore:
+    image: bde2020/hive:2.3.2-postgresql-metastore
+    env_file: ./hadoop-hive.env
+    command: /opt/hive/bin/hive --service metastore
+    environment:
+      SERVICE_PRECONDITION: "namenode:50070 datanode:50075 hive-metastore-postgresql:5432"
+    ports:
+      - "9083:9083"
+
+  hive-server:
+    image: bde2020/hive:2.3.2-postgresql-metastore
+    env_file: ./hadoop-hive.env
+    environment:
+      HIVE_CORE_CONF_javax_jdo_option_ConnectionURL: "jdbc:postgresql://hive-metastore/metastore"
+      SERVICE_PRECONDITION: "hive-metastore:9083"
+      HADOOP_HEAPSIZE: "4096"   # local-MR runs inside this JVM; default heap is small
+    volumes:
+      - ./data:/data
+      - ./hive:/hive
+      - ./results:/results
+    ports:
+      - "10000:10000"
+
+  jupyter:
+    build: ./jupyter
+    depends_on:
+      - hive-metastore
+    command: >
+      jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+      --ServerApp.token='' --notebook-dir=/work
+    volumes:
+      - ./notebooks:/work/notebooks
+      - ./figures:/work/figures
+      - ./results:/work/results
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8888:8888"   # Jupyter (localhost only, since token is disabled)
+      - "127.0.0.1:4040:4040"   # Spark UI while a session is active
+    restart: unless-stopped
+
+  # # ---- OPTIONAL: standalone Spark cluster (docker compose --profile cluster up -d) ----
+  spark-master:
+    image: bde2020/spark-master:3.3.0-hadoop3.3
+    profiles: ["cluster"]
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+
+  spark-worker:
+    image: bde2020/spark-worker:3.3.0-hadoop3.3
+    profiles: ["cluster"]
+    depends_on:
+      - spark-master
+    environment:
+      - SPARK_MASTER=spark://spark-master:7077
+    ports:
+      - "8081:8081"
+
+volumes:
+  namenode:
+  datanode:
+  metastore-db:
