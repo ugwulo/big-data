@@ -82,7 +82,7 @@ SELECT * FROM flows_raw LIMIT 5;
 
 # Step 3: Step 3: create the curated ORC table
 
-CREATE TABLE flows STORED AS ORC AS
+CREATE TABLE IF NOT EXISTS flows STORED AS ORC AS
 SELECT
     TRIM(srcip) AS srcip,
     CASE 
@@ -157,6 +157,17 @@ SELECT srcip, sport, dstip, dsport, service, Stime, Ltime, attack_cat
 FROM flows
 LIMIT 5;
 
+BL="docker compose exec -T hive-server /opt/hive/bin/beeline -u jdbc:hive2://localhost:10000"
+
+# a) what category labels actually exist (look for variants and stray spaces)
+$BL -e "USE unsw; SELECT concat('[', attack_cat, ']') AS cat, COUNT(*) AS n FROM flows GROUP BY attack_cat ORDER BY n DESC;"
+
+# b) time range of the capture (and sanity-check the time zone)
+$BL -e "USE unsw; SELECT from_unixtime(MIN(CAST(stime AS BIGINT))) AS first_flow, from_unixtime(MAX(CAST(stime AS BIGINT))) AS last_flow FROM flows;"
+
+# c) does the hour extraction behave?
+$BL -e "USE unsw; SELECT stime, from_unixtime(CAST(stime AS BIGINT)) AS ts, hour(from_unixtime(CAST(stime AS BIGINT))) AS hr FROM flows LIMIT 5;"
+
 # Time a query on flows_raw versus flows, and keep both timings for 2.1 and 2.6.
 SELECT proto, COUNT(*) AS cnt, AVG(sbytes) AS avg_sbytes, MAX(dur) AS max_dur
 FROM flows_raw
@@ -171,7 +182,43 @@ GROUP BY proto;
 > 129 rows selected (3.465 seconds)
 
 # Step 4: make a development sample
-CREATE TABLE flows_sample STORED AS ORC AS
+CREATE TABLE IF NOT EXISTS flows_sample STORED AS ORC AS
 SELECT * FROM flows WHERE rand(42) < 0.02;
-
 > Using rand, not LIMIT. LIMIT takes the first rows, which are time-ordered and would give a biased sample
+
+
+Q1: attacks by hour
+
+docker compose exec hive-server /opt/hive/bin/beeline -u jdbc:hive2://localhost:10000 \
+  --hivevar tbl=flows_sample -f /hive/q1_attacks_by_hour.hql
+
+SET hivevar:tbl=flows_sample;
+!run /hive/q1_attacks_by_hour.hql
+
+hiveq() {
+  docker compose exec hive-server /opt/hive/bin/beeline \
+    -u jdbc:hive2://localhost:10000 \
+    --hivevar tbl="${2:-flows_sample}" \
+    -f "/hive/$1"
+}
+
+docker compose exec hive-server /opt/hive/bin/beeline \
+  -u jdbc:hive2://localhost:10000 \
+  -e "USE unsw; SELECT COUNT(*) FROM flows_sample;"
+
+# Usage:
+hiveq q1_attacks_by_hour.hql               # defaults to flows_sample
+hiveq q1_attacks_by_hour.hql flows        # runs against the full flows table
+
+
+# Evidence run: screenshot this terminal (shows command, query file and the table)
+cat hive/q1_attacks_by_hour.hql
+time docker compose exec hive-server /opt/hive/bin/beeline -u jdbc:hive2://localhost:10000 \
+  --hivevar tbl=flows -f /hive/q1_attacks_by_hour.hql
+
+# Data run: same query, CSV to disk for charting
+docker compose exec -T hive-server /opt/hive/bin/beeline -u jdbc:hive2://localhost:10000 \
+  --hivevar tbl=flows --outputformat=csv2 --silent=true \
+  -f /hive/q1_attacks_by_hour.hql > results/q1.csv
+
+head results/q1.csv

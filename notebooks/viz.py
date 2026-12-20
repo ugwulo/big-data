@@ -3,9 +3,15 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 FIG_DIR = Path("/work/figures")
+
 # Okabe-Ito: colour-blind safe
 PALETTE = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00",
            "#56B4E9", "#F0E442", "#000000", "#999999", "#882255"]
+
+CATS = ["Normal", "Generic", "Exploits", "Fuzzers", "DoS",
+        "Reconnaissance", "Analysis", "Backdoor", "Shellcode", "Worms"]
+CAT_COLORS = dict(zip(CATS, PALETTE))
+
 
 def setup():
     mpl.rcParams.update({
@@ -18,7 +24,8 @@ def setup():
         "axes.labelsize": 10, "legend.frameon": False,
     })
 
+
 def save(fig, name):
-    FIG_DIR.mkdir(exist_ok=True)
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG_DIR / f"{name}.png")   # slides + report
-    fig.savefig(FIG_DIR / f"{name}.svg")   # crisp if you need vector
+    fig.savefig(FIG_DIR / f"{name}.svg")   # needed for vector
