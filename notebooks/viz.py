@@ -12,6 +12,8 @@ CATS = ["Normal", "Generic", "Exploits", "Fuzzers", "DoS",
         "Reconnaissance", "Analysis", "Backdoor", "Shellcode", "Worms"]
 CAT_COLORS = dict(zip(CATS, PALETTE))
 
+DISPLAY = {"dos": "DoS"}
+def label(c): return DISPLAY.get(c, c.capitalize())
 
 def setup():
     mpl.rcParams.update({

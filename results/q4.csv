@@ -1,0 +1,65 @@
+ 
+ 
+ 
+
+
+
+
+ 
+
+ 
+
+
+ 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+
+
+
+
+
+
+category,rnk,profile,flows,pct_of_category
+analysis,1,none/unas @ 175.45.176.1,446,16.66
+analysis,2,http/tcp @ 175.45.176.3,401,14.98
+analysis,3,none/unas @ 175.45.176.0,240,8.97
+backdoors,1,none/unas @ 175.45.176.1,446,19.15
+backdoors,2,none/unas @ 175.45.176.0,240,10.30
+backdoors,3,none/unas @ 175.45.176.2,120,5.15
+dos,1,none/unas @ 175.45.176.1,1886,11.53
+dos,2,none/unas @ 175.45.176.0,1800,11.01
+dos,3,none/unas @ 175.45.176.2,840,5.14
+exploits,1,http/tcp @ 175.45.176.3,2938,6.60
+exploits,2,http/tcp @ 175.45.176.1,2895,6.50
+exploits,3,http/tcp @ 175.45.176.0,2829,6.35
+fuzzers,1,none/tcp @ 175.45.176.0,3659,15.09
+fuzzers,2,none/tcp @ 175.45.176.3,3433,14.16
+fuzzers,3,none/tcp @ 175.45.176.1,3392,13.99
+generic,1,dns/udp @ 175.45.176.1,84019,38.99
+generic,2,dns/udp @ 175.45.176.3,81750,37.94
+generic,3,dns/udp @ 175.45.176.0,44021,20.43
+reconnaissance,1,none/udp @ 175.45.176.0,1249,8.93
+reconnaissance,2,none/tcp @ 175.45.176.0,1219,8.72
+reconnaissance,3,none/tcp @ 175.45.176.3,1216,8.69
+reconnaissance,3,none/tcp @ 175.45.176.2,1216,8.69
+shellcode,1,none/udp @ 175.45.176.1,206,13.63
+shellcode,2,none/tcp @ 175.45.176.0,200,13.24
+shellcode,3,none/tcp @ 175.45.176.3,199,13.17
+worms,1,http/tcp @ 175.45.176.3,44,25.29
+worms,2,http/tcp @ 175.45.176.2,42,24.14
+worms,3,http/tcp @ 175.45.176.0,33,18.97
+

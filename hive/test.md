@@ -1,25 +1,34 @@
-SET hive.resultset.use.unique.column.names=false;
+-- Functions: trim, lower, regexp_extract, concat, concat_ws (string) | CAST (type) | CASE (conditional) | ROUND (math)
+-- Constructs: 3 chained CTEs, RANK() and SUM() window functions, filter on window result
 USE unsw;
 
 WITH cleaned AS (
-    -- Step 1: derive the hour and a tidy category label for every flow
-    SELECT
-        HOUR(FROM_UNIXTIME(CAST(stime AS BIGINT))) AS hr,
-        COALESCE(NULLIF(TRIM(attack_cat), ''), 'Normal') AS category
-    FROM ${hivevar:tbl}
+  SELECT
+    CASE WHEN attack_cat IS NULL OR trim(CAST(attack_cat AS STRING)) = '' THEN 'normal'
+         ELSE lower(trim(CAST(attack_cat AS STRING))) END AS category,
+    CASE WHEN service IS NULL OR trim(CAST(service AS STRING)) IN ('-', '') THEN 'none'
+         ELSE lower(trim(CAST(service AS STRING))) END AS svc,
+    lower(trim(CAST(proto AS STRING))) AS protocol,
+    -- Extract full valid IPv4 address (preserving host octet instead of masking to /24)
+    CASE WHEN regexp_extract(trim(CAST(srcip AS STRING)), '^([0-9]+[.][0-9]+[.][0-9]+[.][0-9]+)$', 1) = '' THEN 'unknown'
+         ELSE regexp_extract(trim(CAST(srcip AS STRING)), '^([0-9]+[.][0-9]+[.][0-9]+[.][0-9]+)$', 1) END AS host_ip
+  FROM ${hivevar:tbl}
 ),
-hourly AS (
-    -- Step 2: count flows per (hour, category)
-    SELECT hr, category, COUNT(*) AS flow_count
-    FROM cleaned
-    GROUP BY hr, category
+profiles AS (
+  SELECT category,
+         concat_ws(' @ ', concat(svc, '/', protocol), host_ip) AS profile,
+         COUNT(*) AS flows
+  FROM cleaned
+  WHERE category <> 'normal'
+  GROUP BY category, concat_ws(' @ ', concat(svc, '/', protocol), host_ip)
+),
+ranked AS (
+  SELECT category, profile, flows,
+         RANK() OVER (PARTITION BY category ORDER BY flows DESC)               AS rnk,
+         ROUND(100.0 * flows / SUM(flows) OVER (PARTITION BY category), 2)     AS pct_of_category
+  FROM profiles
 )
--- Step 3: add each row's share of its hour using a window function
-SELECT
-    hr,
-    category,
-    flow_count,
-    SUM(flow_count) OVER (PARTITION BY hr) AS hour_total,
-    ROUND(100.0 * flow_count / SUM(flow_count) OVER (PARTITION BY hr), 2) AS pct_of_hour
-FROM hourly
-ORDER BY hr, flow_count DESC;
+SELECT category, rnk, profile, flows, pct_of_category
+FROM ranked
+WHERE rnk <= 3
+ORDER BY category, rnk;

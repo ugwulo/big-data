@@ -190,10 +190,11 @@ SELECT * FROM flows WHERE rand(42) < 0.02;
 Q1: attacks by hour
 
 docker compose exec hive-server /opt/hive/bin/beeline -u jdbc:hive2://localhost:10000 \
-  --hivevar tbl=flows_sample -f /hive/q1_attacks_by_hour.hql
+  --hivevar tbl=flows -f /hive/q2_volume_by_category.hql
 
-SET hivevar:tbl=flows_sample;
-!run /hive/q1_attacks_by_hour.hql
+q2_volume_by_category.hql
+q3_duration_protocol_attack_rate.hql
+q4_top_profiles_per_attack.hql
 
 hiveq() {
   docker compose exec hive-server /opt/hive/bin/beeline \
@@ -219,6 +220,6 @@ time docker compose exec hive-server /opt/hive/bin/beeline -u jdbc:hive2://local
 # Data run: same query, CSV to disk for charting
 docker compose exec -T hive-server /opt/hive/bin/beeline -u jdbc:hive2://localhost:10000 \
   --hivevar tbl=flows --outputformat=csv2 --silent=true \
-  -f /hive/q1_attacks_by_hour.hql > results/q1.csv
+  -f /hive/q4_top_profiles_per_attack.hql > results/q4.csv
 
 head results/q1.csv
