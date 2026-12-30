@@ -1,0 +1,25 @@
+UNSW-NB15 Spark statistical analysis run
+Hive table: unsw.flows
+Spark version: 3.5.8
+Session timezone: UTC
+Source rows: 2,540,047
+Valid binary-label rows: 2,540,047
+Rows excluded for invalid label: 0
+Normal share: 87.3513%
+Attack share: 12.6487%
+Spearman sample size: 150,000
+Spearman features: dur, sbytes, dbytes, spkts, dpkts, sttl, dttl, sload, dload, sjit, djit
+Chi-square: 443822
+Chi-square degrees of freedom: 6
+Chi-square p-value: 0
+Cramer's V: 0.418007
+Chi-square decision at alpha=0.05: Reject H0
+Minimum expected cell count: 192.8927
+Expected cells below 5: 0.00%
+KDE sample per class: Normal=20,000; Attack=20,000
+Strongest absolute Spearman pairs:
+  spkts vs dpkts: rho=0.9695
+  dbytes vs dpkts: rho=0.9651
+  sbytes vs spkts: rho=0.9329
+  dbytes vs spkts: rho=0.9184
+  dur vs djit: rho=0.9056

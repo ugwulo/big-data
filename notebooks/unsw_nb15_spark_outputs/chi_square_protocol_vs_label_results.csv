@@ -1,0 +1,2 @@
+test,feature,label,chi_square_statistic,degrees_of_freedom,p_value,cramers_v,alpha,decision,minimum_expected_cell_count,proportion_expected_cells_below_5,protocol_minimum_group_size,flows_tested
+Pearson Chi-square test of independence,proto,"label (0=Normal, 1=Attack)",443822.0921991034,6,0.0,0.41800702622613883,0.05,Reject H0,192.8927200953368,0.0,1000,2540047
