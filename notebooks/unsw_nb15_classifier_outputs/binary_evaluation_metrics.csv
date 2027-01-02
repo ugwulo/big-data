@@ -1,0 +1,2 @@
+training_records,testing_records,true_negatives,false_positives,false_negatives,true_positives,accuracy,baseline_accuracy,attack_precision,attack_recall,attack_f1,specificity,balanced_accuracy,roc_auc,pr_auc
+2032255,507792,436919,6112,0,64761,0.9879635756372688,0.8724654976840911,0.913761234884935,1.0,0.9549375525310762,0.9862041256706642,0.9931020628353321,0.9995340399550446,0.9968378733358515
